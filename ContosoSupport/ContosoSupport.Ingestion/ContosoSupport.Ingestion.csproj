@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-ContosoSupport.Ingestion-c8983a53-73d4-46e0-b4ab-f8594b7d3bdb</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Azure.AI.OpenAI" Version="13.3.0-preview.1.26122.5" />
+    <PackageReference Include="Microsoft.Extensions.AI" Version="10.4.0-preview.1.26110.2" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.4.0-preview.1.26110.2" />
+    <PackageReference Include="Microsoft.Extensions.DataIngestion" Version="10.4.0-preview.1.26110.2" />
+    <PackageReference Include="Microsoft.Extensions.DataIngestion.Markdig" Version="10.4.0-preview.1.26110.2" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.3" />
+    <PackageReference Include="Microsoft.ML.Tokenizers.Data.O200kBase" Version="2.0.0" />
+    <PackageReference Include="Microsoft.SemanticKernel.Connectors.SqliteVec" Version="1.72.0-preview" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ContosoSupport.ServiceDefaults\ContosoSupport.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\ContosoSupport.Shared\ContosoSupport.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="data\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

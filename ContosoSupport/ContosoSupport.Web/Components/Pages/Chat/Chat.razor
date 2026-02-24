@@ -1,0 +1,149 @@
+@page "/"
+@rendermode InteractiveServer
+@using Microsoft.Extensions.AI
+@inject IChatClient ChatClient
+@inject IJSRuntime JS
+
+<PageTitle>Contoso Electronics Support</PageTitle>
+
+<div class="chat-container">
+    <div class="chat-header">
+        <h2>🎧 Contoso Electronics Support</h2>
+        <button class="btn btn-sm btn-outline-secondary" @onclick="StartNewChat">New Chat</button>
+    </div>
+
+    <div class="messages-container" id="messages-container">
+        @if (messages.Count == 0 && !isStreaming)
+        {
+            <div class="welcome-message">
+                <h3>Welcome to Contoso Support!</h3>
+                <p>How can I help you today? Try one of these:</p>
+                <div class="suggestions">
+                    <button class="suggestion-btn" @onclick='() => SendSuggestion("My X500 headphones stopped working after 2 months")'>
+                        🎧 My headphones stopped working
+                    </button>
+                    <button class="suggestion-btn" @onclick='() => SendSuggestion("What is your return policy?")'>
+                        📋 What's your return policy?
+                    </button>
+                    <button class="suggestion-btn" @onclick='() => SendSuggestion("My order ORD-2025-1001 hasn\u0027t arrived and I\u0027m furious!")'>
+                        😤 My order hasn't arrived
+                    </button>
+                </div>
+            </div>
+        }
+        else
+        {
+            @foreach (var msg in messages)
+            {
+                <div class="message @(msg.Role == ChatRole.User ? "user-message" : "assistant-message")">
+                    <div class="message-role">@(msg.Role == ChatRole.User ? "You" : "Contoso Support")</div>
+                    <div class="message-content">@msg.Text</div>
+                </div>
+            }
+
+            @if (isStreaming)
+            {
+                <div class="message assistant-message">
+                    <div class="message-role">Contoso Support</div>
+                    <div class="message-content">@streamingText<span class="typing-indicator">▌</span></div>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="input-container">
+        <div class="input-row">
+            <textarea @bind="userInput" @bind:event="oninput"
+                      @onkeydown="HandleKeyDown"
+                      placeholder="Type your message… (Enter to send, Shift+Enter for new line)"
+                      disabled="@isStreaming"
+                      rows="1"></textarea>
+            <button class="send-btn" @onclick="SendMessage"
+                    disabled="@(isStreaming || string.IsNullOrWhiteSpace(userInput))">
+                Send
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<ChatMessage> messages = new();
+    private string userInput = "";
+    private bool isStreaming;
+    private string streamingText = "";
+    private CancellationTokenSource? cts;
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !e.ShiftKey)
+        {
+            await SendMessage();
+        }
+    }
+
+    private async Task SendSuggestion(string text)
+    {
+        userInput = text;
+        await SendMessage();
+    }
+
+    private async Task SendMessage()
+    {
+        if (string.IsNullOrWhiteSpace(userInput) || isStreaming) return;
+
+        var userText = userInput.Trim();
+        userInput = "";
+
+        messages.Add(new ChatMessage(ChatRole.User, userText));
+        isStreaming = true;
+        streamingText = "";
+        StateHasChanged();
+        await ScrollToBottom();
+
+        try
+        {
+            cts = new CancellationTokenSource();
+            await foreach (var update in ChatClient.GetStreamingResponseAsync(messages, cancellationToken: cts.Token))
+            {
+                streamingText += update.Text;
+                StateHasChanged();
+                await ScrollToBottom();
+            }
+
+            messages.Add(new ChatMessage(ChatRole.Assistant, streamingText));
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            messages.Add(new ChatMessage(ChatRole.Assistant, $"Sorry, an error occurred: {ex.Message}"));
+        }
+        finally
+        {
+            isStreaming = false;
+            streamingText = "";
+            cts?.Dispose();
+            cts = null;
+            StateHasChanged();
+            await ScrollToBottom();
+        }
+    }
+
+    private void StartNewChat()
+    {
+        cts?.Cancel();
+        messages.Clear();
+        streamingText = "";
+        isStreaming = false;
+        userInput = "";
+    }
+
+    private async Task ScrollToBottom()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("eval",
+                "document.getElementById('messages-container')?.scrollTo(0, document.getElementById('messages-container').scrollHeight)");
+        }
+        catch { }
+    }
+}

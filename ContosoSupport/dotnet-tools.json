@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "isRoot": true,
+  "tools": {
+    "microsoft.extensions.ai.evaluation.console": {
+      "version": "10.3.0",
+      "commands": [
+        "aieval"
+      ],
+      "rollForward": false
+    },
+    "aspire.cli": {
+      "version": "13.1.1",
+      "commands": [
+        "aspire"
+      ],
+      "rollForward": false
+    }
+  }
+}

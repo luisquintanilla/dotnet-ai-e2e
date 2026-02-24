@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="ContosoSupport.AgentWorker/ContosoSupport.AgentWorker.csproj" />
+  <Project Path="ContosoSupport.AppHost/ContosoSupport.AppHost.csproj" />
+  <Project Path="ContosoSupport.Evaluation/ContosoSupport.Evaluation.csproj" />
+  <Project Path="ContosoSupport.Ingestion/ContosoSupport.Ingestion.csproj" />
+  <Project Path="ContosoSupport.McpServer/ContosoSupport.McpServer.csproj" />
+  <Project Path="ContosoSupport.ServiceDefaults/ContosoSupport.ServiceDefaults.csproj" />
+  <Project Path="ContosoSupport.Shared/ContosoSupport.Shared.csproj" />
+  <Project Path="ContosoSupport.Web/ContosoSupport.Web.csproj" />
+</Solution>
